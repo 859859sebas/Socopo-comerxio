@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Socopo Mercado</title>
+  <style>
+    :root {
+      --bg-outer: #ebe5d8;
+      --surface-app: #f5f1e8;
+      --surface-card: #fbf9f4;
+      --surface-soft: #eee8da;
+      --ink-dark: #1c1917;
+      --ink-wood: #2e2621;
+      --ink-muted: #686058;
+      --border-soft: #dfd6c3;
+      --gold: #c59b27;
+      --danger: #8e281e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-outer);
+      color: var(--ink-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .viewport-wrap {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background-color: var(--bg-outer);
+    }
+
+    @media (min-width: 640px) {
+      .viewport-wrap {
+        padding: 24px 18px;
+      }
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      background-color: var(--surface-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(28, 25, 23, 0.14);
+    }
+
+    @media (min-width: 640px) {
+      .phone-frame {
+        min-height: calc(100vh - 48px);
+        border-radius: 34px;
+        border: 1px solid var(--border-soft);
+        overflow: hidden;
+      }
+    }
+
+    /* Barra superior fija */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 68px;
+      background-color: var(--surface-app);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+    }
+
+    .brand-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--ink-dark);
+    }
+
+    .key-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--surface-card);
+      color: var(--ink-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .key-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .key-btn:active {
+      transform: scale(0.96);
+    }
+
+    .content {
+      flex: 1;
+      padding: 20px 22px 104px;
+      background-color: var(--surface-app);
+    }
+
+    /* Buscador + Filtro */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 0 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 13px 4px;
+      font-size: 1rem;
+      color: var(--ink-dark);
+      outline: none;
+    }
+
+    .btn-filter {
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1px solid var(--ink-dark);
+      background-color: var(--ink-dark);
+      color: var(--surface-card);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-drawer {
+      display: none;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .filter-drawer.open {
+      display: block;
+    }
+
+    /* Banner BCV */
+    .bcv-banner {
+      background-color: var(--ink-wood);
+      color: var(--surface-card);
+      border-radius: 22px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(197, 155, 39, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .bcv-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .bcv-rate {
+      font-size: 1.48rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .bcv-meta {
+      text-align: right;
+      font-size: 0.82rem;
+      color: #dcd5c7;
+    }
+
+    /* Chips */
+    .chips-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+
+    .chips-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--surface-card);
+      color: var(--ink-dark);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background-color: var(--ink-dark);
+      color: var(--surface-card);
+      border-color: var(--ink-dark);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+    }
+
+    .section-count {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Comercios */
+    .stores-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .store-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .store-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .store-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #8f6b0c;
+      background-color: var(--surface-soft);
+      border: 1px solid rgba(197, 155, 39, 0.4);
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin-bottom: 7px;
+    }
+
+    .store-name {
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .store-info {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-top: 5px;
+    }
+
+    .catalog-panel {
+      display: none;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .catalog-panel.open {
+      display: block;
+    }
+
+    .product-card {
+      background-color: var(--surface-app);
+      border: 1px solid var(--border-soft);
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .product-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .product-price {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* Tarjetas y formularios */
+    .card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--surface-app);
+      color: var(--ink-dark);
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .input[readonly] {
+      background-color: var(--surface-soft);
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-dark {
+      background-color: var(--ink-dark);
+      color: var(--surface-card);
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+      color: #1c1917;
+    }
+
+    .btn-light {
+      background-color: var(--surface-soft);
+      color: var(--ink-dark);
+      border-color: var(--border-soft);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border-radius: 11px;
+    }
+
+    .list-row {
+      background-color: var(--surface-app);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--surface-soft);
+      color: var(--ink-dark);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: var(--ink-dark);
+      color: var(--surface-card);
+      border-color: var(--ink-dark);
+    }
+
+    /* Barra inferior fija (2 pestañas) */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      height: 72px;
+      background-color: var(--surface-card);
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--ink-dark);
+      border-top: 2px solid var(--gold);
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(28, 25, 23, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(28, 25, 23, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--surface-app);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      background-color: var(--surface-card);
+      border: 1px dashed var(--border-soft);
+      border-radius: 18px;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .feedback-msg {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--ink-dark);
+      color: var(--surface-card);
+      border: 1px solid rgba(197, 155, 39, 0.65);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrap">
+    <div class="phone-frame">
+      <!-- Barra superior fija -->
+      <header class="topbar">
+        <h1 class="brand-title">Socopo Mercado</h1>
+        <button type="button" class="key-btn" id="btnOpenPin" aria-label="Acceso administrador">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7.5" cy="15.5" r="4.5"></circle>
+            <path d="m21 2-9.6 9.6"></path>
+            <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+          </svg>
+        </button>
+      </header>
+
+      <main class="content">
+        <!-- VISTA INICIO -->
+        <section id="viewInicio">
+          <div class="search-row">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#686058" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input type="search" id="searchInput" class="search-input" placeholder="Buscar en Socopó...">
+            </div>
+            <button type="button" class="btn-filter" id="btnToggleFilter">Filtro</button>
+          </div>
+
+          <div class="filter-drawer" id="filterDrawer">
+            <label for="categorySelect" class="label">Tipo de comercio</label>
+            <select id="categorySelect" class="select"></select>
+          </div>
+
+          <div class="bcv-banner">
+            <div>
+              <div class="bcv-kicker">Tasa BCV del día</div>
+              <div class="bcv-rate" id="bcvRateText">Bs. 52,40</div>
+            </div>
+            <div class="bcv-meta">
+              <div>Socopó, Barinas</div>
+              <div id="bcvStatusText">Respaldo local</div>
+            </div>
+          </div>
+
+          <div class="chips-bar" id="chipsBar"></div>
+
+          <div class="section-header">
+            <span class="section-title">Comercios</span>
+            <span class="section-count" id="storesCount">0 locales</span>
+          </div>
+
+          <div class="stores-grid" id="storesContainer"></div>
+        </section>
+
+        <!-- VISTA MI COMERCIO -->
+        <section id="viewMerchant" class="hidden">
+          <div class="card" id="merchantLoginCard">
+            <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:6px;">Mi Comercio</h2>
+            <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:14px;">Ingresa tu código único para administrar tu inventario.</p>
+            <form id="merchantLoginForm">
+              <div class="field">
+                <label for="merchantKeyInput" class="label">Código de acceso</label>
+                <input type="password" id="merchantKeyInput" class="input" autocomplete="off" required>
+              </div>
+              <button type="submit" class="btn btn-dark" style="width:100%;">Ingresar</button>
+              <div class="feedback-msg" id="merchantLoginMsg"></div>
+            </form>
+          </div>
+
+          <div id="merchantWorkspace" class="hidden">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+                <div>
+                  <span class="store-badge" id="merchantTypeBadge"></span>
+                  <h2 style="font-size:1.12rem; font-weight:800;" id="merchantTitle"></h2>
+                </div>
+                <button type="button" class="btn btn-light btn-sm" id="btnMerchantLogout">Salir</button>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="merchantWhatsappView" class="label">WhatsApp asignado (solo lectura — solo el administrador puede editarlo)</label>
+                <input type="text" id="merchantWhatsappView" class="input" readonly>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:1rem; font-weight:800; margin-bottom:10px;">Producto</h3>
+              <form id="productForm">
+                <input type="hidden" id="productEditId">
+                <div class="field">
+                  <label for="productNameInput" class="label">Nombre del producto</label>
+                  <input type="text" id="productNameInput" class="input" required>
+                </div>
+                <div class="field">
+                  <label for="productUsdInput" class="label">Precio en USD</label>
+                  <input type="number" step="0.01" min="0.01" id="productUsdInput" class="input" required>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button type="submit" class="btn btn-gold" style="flex:1;">Guardar producto</button>
+                  <button type="button" class="btn btn-light hidden" id="btnCancelProduct">Cancelar</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:1rem; font-weight:800; margin-bottom:10px;">Inventario</h3>
+              <div id="merchantProductsContainer"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Barra inferior fija (2 pestañas) -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" id="navInicio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"></path>
+          </svg>
+          <span>Inicio</span>
+        </button>
+        <button type="button" class="nav-btn" id="navMerchant">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l1-5h16l1 5"></path>
+            <path d="M5 9v11h14V9"></path>
+            <path d="M10 14h4"></path>
+          </svg>
+          <span>Mi Comercio</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div class="modal-backdrop" id="pinModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 style="font-size:1.04rem; font-weight:800;">Acceso</h2>
+        <button type="button" class="btn btn-light btn-sm" data-close="pinModal">Cerrar</button>
+      </div>
+      <form id="pinForm">
+        <div class="field">
+          <label for="adminPinInput" class="label">PIN</label>
+          <input type="password" id="adminPinInput" class="input" inputmode="numeric" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-dark" style="width:100%;" id="btnPinSubmit">Entrar</button>
+        <div class="feedback-msg" id="pinFeedback"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Panel Administrador -->
+  <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 style="font-size:1.04rem; font-weight:800;">Panel de Administrador</h2>
+        <button type="button" class="btn btn-light btn-sm" data-close="adminModal">Cerrar</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="adminRateTab">Tasa BCV</button>
+        <button type="button" class="tab-btn" data-tab="adminStoresTab">Comercios</button>
+        <button type="button" class="tab-btn" data-tab="adminTypesTab">Tipos</button>
+      </div>
+
+      <div id="adminRateTab">
+        <div class="field">
+          <label for="adminRateInput" class="label">Tasa BCV (Bs. / USD)</label>
+          <input type="number" step="0.01" min="0.01" id="adminRateInput" class="input">
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button type="button" class="btn btn-gold" style="flex:1;" id="btnSaveRate">Guardar</button>
+          <button type="button" class="btn btn-light" id="btnSyncRate">Autoactualizar</button>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" id="btnResetData">Restablecer datos</button>
+      </div>
+
+      <div id="adminStoresTab" class="hidden">
+        <form id="storeForm" style="margin-bottom:14px;">
+          <input type="hidden" id="storeEditId">
+          <div class="field">
+            <label for="storeNameInput" class="label">Nombre del comercio</label>
+            <input type="text" id="storeNameInput" class="input" required>
+          </div>
+          <div class="field">
+            <label for="storeTypeSelect" class="label">Tipo / Categoría</label>
+            <select id="storeTypeSelect" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="storeKeyInput" class="label">Código único de acceso (Mi Comercio)</label>
+            <input type="password" id="storeKeyInput" class="input" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="storeWhatsappInput" class="label">WhatsApp (solo admin, dígitos con código país)</label>
+            <input type="tel" id="storeWhatsappInput" class="input" required>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-gold" style="flex:1;">Guardar comercio</button>
+            <button type="button" class="btn btn-light hidden" id="btnCancelStore">Cancelar</button>
+          </div>
+        </form>
+        <div id="adminStoresList"></div>
+      </div>
+
+      <div id="adminTypesTab" class="hidden">
+        <form id="typeForm" style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <input type="hidden" id="typeEditIndex">
+          <input type="text" id="newTypeInput" class="input" style="flex:1; min-width:180px;" placeholder="Nombre del tipo" required>
+          <button type="submit" class="btn btn-gold" id="btnSaveType">Agregar</button>
+          <button type="button" class="btn btn-light hidden" id="btnCancelType">Cancelar</button>
+        </form>
+        <div id="adminTypesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Agendar Pedido -->
+  <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 style="font-size:1.04rem; font-weight:800;">Agendar pedido</h2>
+        <button type="button" class="btn btn-light btn-sm" data-close="orderModal">Cerrar</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.82rem; color:var(--ink-muted);" id="orderStoreLabel"></div>
+        <div style="font-size:1.08rem; font-weight:800;" id="orderProductLabel"></div>
+        <div style="font-size:0.86rem; color:var(--ink-muted);" id="orderUnitLabel"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Cantidad</span>
+        <div class="qty-box">
+          <button type="button" class="btn btn-light btn-sm" id="btnQtyMinus">-</button>
+          <strong id="orderQtyText">1</strong>
+          <button type="button" class="btn btn-light btn-sm" id="btnQtyPlus">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="orderNoteInput" class="label">Nota opcional</label>
+        <textarea id="orderNoteInput" class="textarea" rows="2"></textarea>
+      </div>
+
+      <div class="list-row" style="margin-bottom:12px;">
+        <span class="label" style="margin:0;">Total estimado</span>
+        <strong id="orderTotalText">$0.00 / Bs. 0,00</strong>
+      </div>
+
+      <div class="list-row" style="margin-bottom:14px;">
+        <span class="label" style="margin:0;">WhatsApp del comercio</span>
+        <strong id="orderPhoneText">No asignado</strong>
+      </div>
+
+      <a id="orderWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-dark" style="width:100%;">Entrar a WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'socopo_mercado_v7';
+      var ADMIN_PIN = '8391';
+      var DEFAULT_TYPES = [
+        'Panadería', 'Pastelería', 'Abastos', 'Bodega', 'Carnicería',
+        'Charcutería', 'Pollera', 'Quesera / Lácteos', 'Frutería / Verdulería', 'Minimarket',
+        'Farmacia', 'Perfumería', 'Cosméticos', 'Ferretería', 'Materiales de Construcción',
+        'Repuestos Automotrices', 'Repuestos de Motos', 'Taller Mecánico', 'Taller de Motos', 'Cauchera',
+        'Lubricantes y Aceites', 'Autolavado', 'Ropa y Moda', 'Calzado', 'Accesorios',
+        'Celulares y Tecnología', 'Electrónica', 'Hogar y Decoración', 'Mueblería', 'Electrodomésticos',
+        'Librería y Papelería', 'Piñatería y Regalos', 'Veterinaria y Mascotas', 'Agropecuaria', 'Cafetería',
+        'Heladería', 'Restaurante', 'Comida Rápida', 'Licorería', 'Barbería',
+        'Peluquería / Salón', 'Spa y Estética', 'Óptica', 'Joyería / Relojería', 'Imprenta',
+        'Cyber / Copiado', 'Encomiendas y Mudanzas', 'Servicio Técnico', 'Gimnasio', 'Deportes'
+      ];
+
+      var memoryStorage = null;
+      var state = {
+        rateUsd: 52.40,
+        rateSource: 'Respaldo local',
+        types: DEFAULT_TYPES.slice(),
+        stores: []
+      };
+
+      var activeCategory = 'Todos';
+      var openCatalogs = {};
+      var activeMerchantId = null;
+      var orderDraft = null;
+      var toastTimer = null;
+      var searchTimer = null;
+      var syncInFlight = false;
+      var lastSyncAt = 0;
+      var pinSubmitting = false;
+
+      function defaultState() {
+        return {
+          rateUsd: 52.40,
+          rateSource: 'Respaldo local',
+          types: DEFAULT_TYPES.slice(),
+          stores: []
+        };
+      }
+
+      function normalizeState(data) {
+        var rate = Number(data && data.rateUsd);
+        var types = Array.isArray(data && data.types) && data.types.length ? data.types.slice() : DEFAULT_TYPES.slice();
+        var stores = Array.isArray(data && data.stores) ? data.stores.map(function (s) {
+          return {
+            id: String(s.id || ('s_' + Math.random().toString(36).slice(2, 8))),
+            name: String(s.name || ''),
+            key: String(s.key || ''),
+            category: String(s.category || types[0] || 'Abastos'),
+            whatsapp: cleanPhone(s.whatsapp || ''),
+            products: Array.isArray(s.products) ? s.products.map(function (p) {
+              return {
+                id: String(p.id || ('p_' + Math.random().toString(36).slice(2, 8))),
+                name: String(p.name || ''),
+                priceUsd: Number(p.priceUsd) || 0
+              };
+            }) : []
+          };
+        }) : [];
+
+        return {
+          rateUsd: rate > 0 ? rate : 52.40,
+          rateSource: typeof (data && data.rateSource) === 'string' ? data.rateSource : 'Respaldo local',
+          types: types,
+          stores: stores
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw && memoryStorage) raw = memoryStorage;
+          if (!raw) return defaultState();
+          return normalizeState(JSON.parse(raw));
+        } catch (e) {
+          try {
+            if (memoryStorage) return normalizeState(JSON.parse(memoryStorage));
+          } catch (e2) {}
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        var serialized = JSON.stringify(state);
+        memoryStorage = serialized;
+        try {
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (e) {
+          showToast('Guardado en memoria temporal');
+        }
+      }
+
+      function cleanPhone(raw) {
+        var digits = String(raw || '').replace(/\D/g, '');
+        if (digits.indexOf('00') === 0) digits = digits.slice(2);
+        return digits;
+      }
+
+      function displayPhone(raw) {
+        var d = cleanPhone(raw);
+        return d ? '+' + d : 'No asignado';
+      }
+
+      function fmtUsd(v) {
+        return '$' + (Number(v) || 0).toFixed(2);
+      }
+
+      function fmtBs(usd) {
+        var bs = (Number(usd) || 0) * (Number(state.rateUsd) || 52.40);
+        return 'Bs. ' + bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2300);
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function closeTopModal() {
+        var ids = ['orderModal', 'adminModal', 'pinModal'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el && el.classList.contains('open')) {
+            el.classList.remove('open');
+            return;
+          }
+        }
+      }
+
+      function switchView(view) {
+        var isInicio = view === 'inicio';
+        document.getElementById('viewInicio').classList.toggle('hidden', !isInicio);
+        document.getElementById('viewMerchant').classList.toggle('hidden', isInicio);
+        document.getElementById('navInicio').classList.toggle('active', isInicio);
+        document.getElementById('navMerchant').classList.toggle('active', !isInicio);
+        if (!isInicio) renderMerchant();
+      }
+
+      function renderCategories() {
+        var selectFilter = document.getElementById('categorySelect');
+        var selectStore = document.getElementById('storeTypeSelect');
+        var chips = document.getElementById('chipsBar');
+
+        var filterHtml = '<option value="Todos">Todos los tipos</option>';
+        var storeHtml = '';
+        var chipsHtml = '<button type="button" class="chip ' + (activeCategory === 'Todos' ? 'active' : '') + '" data-chip="Todos">Todos</button>';
+
+        state.types.forEach(function (t) {
+          var safe = esc(t);
+          filterHtml += '<option value="' + safe + '"' + (activeCategory === t ? ' selected' : '') + '>' + safe + '</option>';
+          storeHtml += '<option value="' + safe + '">' + safe + '</option>';
+          chipsHtml += '<button type="button" class="chip ' + (activeCategory === t ? 'active' : '') + '" data-chip="' + safe + '">' + safe + '</button>';
+        });
+
+        selectFilter.innerHTML = filterHtml;
+        selectStore.innerHTML = storeHtml;
+        chips.innerHTML = chipsHtml;
+      }
+
+      function renderInicio() {
+        renderCategories();
+
+        var rate = Number(state.rateUsd) || 52.40;
+        document.getElementById('bcvRateText').textContent = 'Bs. ' + rate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('bcvStatusText').textContent = state.rateSource;
+
+        var q = document.getElementById('searchInput').value.trim().toLowerCase();
+        var filtered = state.stores.filter(function (s) {
+          var matchCat = activeCategory === 'Todos' || s.category === activeCategory;
+          if (!matchCat) return false;
+          if (!q) return true;
+          var inStore = s.name.toLowerCase().indexOf(q) !== -1 || s.category.toLowerCase().indexOf(q) !== -1;
+          var inProd = (s.products || []).some(function (p) { return p.name.toLowerCase().indexOf(q) !== -1; });
+          return inStore || inProd;
+        });
+
+        document.getElementById('storesCount').textContent = filtered.length + (filtered.length === 1 ? ' local' : ' locales');
+        var container = document.getElementById('storesContainer');
+
+        if (!filtered.length) {
+          container.innerHTML = '<div class="empty-box">No hay comercios registrados en este momento. Usa la llave superior para agregar locales.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (s) {
+          var prods = Array.isArray(s.products) ? s.products : [];
+          var matchingProds = q ? prods.filter(function (p) { return p.name.toLowerCase().indexOf(q) !== -1; }) : prods;
+          var isOpen = Boolean(openCatalogs[s.id]) || (q.length > 0 && matchingProds.length > 0);
+          var listToRender = (q.length > 0 && matchingProds.length > 0) ? matchingProds : prods;
+
+          var prodsHtml = listToRender.length
+            ? listToRender.map(function (p) {
+                return (
+                  '<div class="product-card">' +
+                    '<div>' +
+                      '<div class="product-name">' + esc(p.name) + '</div>' +
+                      '<div class="product-price">' + fmtUsd(p.priceUsd) + ' · ' + fmtBs(p.priceUsd) + '</div>' +
+                    '</div>' +
+                    '<button type="button" class="btn btn-gold btn-sm" data-order-s="' + esc(s.id) + '" data-order-p="' + esc(p.id) + '">Agendar pedido</button>' +
+                  '</div>'
+                );
+              }).join('')
+            : '<div class="empty-box" style="padding:14px;">Sin productos cargados.</div>';
+
+          return (
+            '<article class="store-card">' +
+              '<div class="store-top">' +
+                '<div>' +
+                  '<span class="store-badge">' + esc(s.category) + '</span>' +
+                  '<h3 class="store-name">' + esc(s.name) + '</h3>' +
+                  '<div class="store-info">WhatsApp: ' + esc(displayPhone(s.whatsapp)) + ' · ' + prods.length + ' productos</div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-light btn-sm" data-toggle-cat="' + esc(s.id) + '">' + (isOpen ? 'Ocultar catálogo' : 'Ver catálogo') + '</button>' +
+              '</div>' +
+              '<div class="catalog-panel ' + (isOpen ? 'open' : '') + '">' + prodsHtml + '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderMerchant() {
+        var loginCard = document.getElementById('merchantLoginCard');
+        var workspace = document.getElementById('merchantWorkspace');
+        var store = state.stores.find(function (s) { return s.id === activeMerchantId; });
+
+        if (!store) {
+          activeMerchantId = null;
+          loginCard.classList.remove('hidden');
+          workspace.classList.add('hidden');
+          return;
+        }
+
+        loginCard.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        document.getElementById('merchantTypeBadge').textContent = store.category;
+        document.getElementById('merchantTitle').textContent = store.name;
+        document.getElementById('merchantWhatsappView').value = displayPhone(store.whatsapp);
+
+        var prods = Array.isArray(store.products) ? store.products : [];
+        var box = document.getElementById('merchantProductsContainer');
+
+        if (!prods.length) {
+          box.innerHTML = '<div class="empty-box" style="padding:14px;">Aún no has agregado productos.</div>';
+          return;
+        }
+
+        box.innerHTML = prods.map(function (p) {
+          return (
+            '<div class="list-row">' +
+              '<div>' +
+                '<div style="font-weight:700;">' + esc(p.name) + '</div>' +
+                '<div style="font-size:0.84rem; color:var(--ink-muted);">' + fmtUsd(p.priceUsd) + ' · ' + fmtBs(p.priceUsd) + '</div>' +
+              '</div>' +
+              '<div style="display:flex; gap:6px;">' +
+                '<button type="button" class="btn btn-light btn-sm" data-edit-p="' + esc(p.id) + '">Editar</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-del-p="' + esc(p.id) + '">Eliminar</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderAdminLists() {
+        document.getElementById('adminRateInput').value = Number(state.rateUsd) || 52.40;
+
+        var sBox = document.getElementById('adminStoresList');
+        if (!state.stores.length) {
+          sBox.innerHTML = '<div class="empty-box" style="padding:14px;">Sin comercios registrados.</div>';
+        } else {
+          sBox.innerHTML = state.stores.map(function (s) {
+            return (
+              '<div class="list-row">' +
+                '<div>' +
+                  '<div style="font-weight:700;">' + esc(s.name) + '</div>' +
+                  '<div style="font-size:0.82rem; color:var(--ink-muted);">' + esc(s.category) + ' · WA: ' + esc(displayPhone(s.whatsapp)) + '</div>' +
+                '</div>' +
+                '<div style="display:flex; gap:6px;">' +
+                  '<button type="button" class="btn btn-light btn-sm" data-edit-s="' + esc(s.id) + '">Editar</button>' +
+                  '<button type="button" class="btn btn-danger btn-sm" data-del-s="' + esc(s.id) + '">Eliminar</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        var tBox = document.getElementById('adminTypesList');
+        tBox.innerHTML = state.types.map(function (t, i) {
+          return (
+            '<div class="list-row">' +
+              '<span style="font-weight:700; font-size:0.9rem;">' + esc(t) + '</span>' +
+              '<div style="display:flex; gap:6px;">' +
+                '<button type="button" class="btn btn-light btn-sm" data-edit-t="' + i + '">Renombrar</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-del-t="' + i + '">Eliminar</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function openOrder(storeId, productId) {
+        var store = state.stores.find(function (s) { return s.id === storeId; });
+        if (!store) return;
+        var product = (store.products || []).find(function (p) { return p.id === productId; });
+        if (!product) return;
+
+        orderDraft = {
+          storeName: store.name,
+          whatsapp: cleanPhone(store.whatsapp),
+          productName: product.name,
+          priceUsd: Number(product.priceUsd) || 0,
+          qty: 1
+        };
+
+        document.getElementById('orderStoreLabel').textContent = store.name + ' · ' + store.category;
+        document.getElementById('orderProductLabel').textContent = product.name;
+        document.getElementById('orderUnitLabel').textContent = 'Unitario: ' + fmtUsd(product.priceUsd) + ' · ' + fmtBs(product.priceUsd);
+        document.getElementById('orderNoteInput').value = '';
+        refreshOrder();
+        openModal('orderModal');
+      }
+
+      function refreshOrder() {
+        if (!orderDraft) return;
+        var note = document.getElementById('orderNoteInput').value.trim();
+        var totalUsd = orderDraft.priceUsd * orderDraft.qty;
+
+        document.getElementById('orderQtyText').textContent = String(orderDraft.qty);
+        document.getElementById('orderTotalText').textContent = fmtUsd(totalUsd) + ' / ' + fmtBs(totalUsd);
+        document.getElementById('orderPhoneText').textContent = displayPhone(orderDraft.whatsapp);
+
+        var link = document.getElementById('orderWhatsappLink');
+        if (!orderDraft.whatsapp) {
+          link.href = '#';
+          link.style.opacity = '0.5';
+          link.style.pointerEvents = 'none';
+          return;
+        }
+
+        var lines = [
+          'Hola ' + orderDraft.storeName + ', quiero agendar un pedido desde Socopo Mercado:',
+          '- Producto: ' + orderDraft.productName,
+          '- Cantidad: ' + orderDraft.qty,
+          '- Total estimado: ' + fmtUsd(totalUsd) + ' (' + fmtBs(totalUsd) + ')'
+        ];
+        if (note) lines.push('- Nota: ' + note);
+
+        link.href = 'https://wa.me/' + orderDraft.whatsapp + '?text=' + encodeURIComponent(lines.join('\n'));
+        link.style.opacity = '1';
+        link.style.pointerEvents = 'auto';
+      }
+
+      function syncRateAuto(force) {
+        if (syncInFlight) return;
+        var now = Date.now();
+        if (!force && lastSyncAt && (now - lastSyncAt) < 60000) return;
+        if (!navigator.onLine || typeof fetch !== 'function') {
+          if (force) showToast('Sin conexión; respaldo activo');
+          return;
+        }
+
+        syncInFlight = true;
+        var controller = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = setTimeout(function () {
+          if (controller) controller.abort();
+        }, 6000);
+
+        fetch('https://ve.dolarapi.com/v1/dolares/oficial', controller ? { signal: controller.signal } : undefined)
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+          .then(function (d) {
+            var v = Number(d && (d.promedio || d.venta || d.compra));
+            if (v > 0) {
+              state.rateUsd = v;
+              state.rateSource = 'BCV auto';
+              lastSyncAt = Date.now();
+              saveState();
+              renderInicio();
+              if (force) showToast('Tasa BCV actualizada');
+            } else if (force) {
+              showToast('Respaldo activo');
+            }
+          })
+          .catch(function () {
+            if (force) showToast('Respaldo activo');
+          })
+          .finally(function () {
+            clearTimeout(timer);
+            syncInFlight = false;
+          });
+      }
+
+      function bind() {
+        document.getElementById('navInicio').addEventListener('click', function () { switchView('inicio'); });
+        document.getElementById('navMerchant').addEventListener('click', function () { switchView('merchant'); });
+
+        document.getElementById('btnOpenPin').addEventListener('click', function () {
+          document.getElementById('adminPinInput').value = '';
+          document.getElementById('pinFeedback').textContent = '';
+          openModal('pinModal');
+          setTimeout(function () {
+            var input = document.getElementById('adminPinInput');
+            if (input) input.focus();
+          }, 40);
+        });
+
+        document.querySelectorAll('[data-close]').forEach(function (b) {
+          b.addEventListener('click', function () { closeModal(b.getAttribute('data-close')); });
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+          backdrop.addEventListener('click', function (e) {
+            if (e.target === backdrop) closeModal(backdrop.id);
+          });
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeTopModal();
+        });
+
+        document.getElementById('pinForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (pinSubmitting) return;
+          pinSubmitting = true;
+
+          try {
+            var val = document.getElementById('adminPinInput').value.trim();
+            if (val !== ADMIN_PIN) {
+              document.getElementById('pinFeedback').textContent = 'PIN incorrecto';
+              return;
+            }
+            document.getElementById('pinFeedback').textContent = '';
+            document.getElementById('adminPinInput').value = '';
+            closeModal('pinModal');
+            renderCategories();
+            renderAdminLists();
+            openModal('adminModal');
+          } finally {
+            pinSubmitting = false;
+          }
+        });
+
+        document.querySelectorAll('[data-tab]').forEach(function (t) {
+          t.addEventListener('click', function () {
+            var target = t.getAttribute('data-tab');
+            document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.remove('active'); });
+            t.classList.add('active');
+            ['adminRateTab', 'adminStoresTab', 'adminTypesTab'].forEach(function (id) {
+              document.getElementById(id).classList.toggle('hidden', id !== target);
+            });
+          });
+        });
+
+        document.getElementById('btnSaveRate').addEventListener('click', function () {
+          var v = Number(document.getElementById('adminRateInput').value);
+          if (!(v > 0)) {
+            showToast('Ingresa una tasa válida');
+            return;
+          }
+          state.rateUsd = v;
+          state.rateSource = 'Manual';
+          saveState();
+          renderInicio();
+          showToast('Tasa BCV guardada');
+        });
+
+        document.getElementById('btnSyncRate').addEventListener('click', function () {
+          syncRateAuto(true);
+        });
+
+        document.getElementById('btnResetData').addEventListener('click', function () {
+          state = defaultState();
+          activeCategory = 'Todos';
+          activeMerchantId = null;
+          openCatalogs = {};
+          saveState();
+          renderInicio();
+          renderMerchant();
+          renderAdminLists();
+          showToast('Datos restablecidos');
+        });
+
+        document.getElementById('storeForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var editId = document.getElementById('storeEditId').value;
+          var name = document.getElementById('storeNameInput').value.trim();
+          var cat = document.getElementById('storeTypeSelect').value;
+          var key = document.getElementById('storeKeyInput').value.trim();
+          var wa = cleanPhone(document.getElementById('storeWhatsappInput').value);
+
+          if (!name || !cat || !key || !wa) {
+            showToast('Completa todos los campos');
+            return;
+          }
+
+          if (editId) {
+            var s = state.stores.find(function (x) { return x.id === editId; });
+            if (s) {
+              s.name = name;
+              s.category = cat;
+              s.key = key;
+              s.whatsapp = wa;
+            }
+            showToast('Comercio actualizado');
+          } else {
+            state.stores.push({
+              id: 's_' + Date.now(),
+              name: name,
+              category: cat,
+              key: key,
+              whatsapp: wa,
+              products: []
+            });
+            showToast('Comercio creado');
+          }
+
+          saveState();
+          document.getElementById('storeForm').reset();
+          document.getElementById('storeEditId').value = '';
+          document.getElementById('btnCancelStore').classList.add('hidden');
+          renderAdminLists();
+          renderInicio();
+        });
+
+        document.getElementById('btnCancelStore').addEventListener('click', function () {
+          document.getElementById('storeForm').reset();
+          document.getElementById('storeEditId').value = '';
+          document.getElementById('btnCancelStore').classList.add('hidden');
+        });
+
+        document.getElementById('adminStoresList').addEventListener('click', function (e) {
+          var eid = e.target.getAttribute('data-edit-s');
+          var did = e.target.getAttribute('data-del-s');
+          if (eid) {
+            var s = state.stores.find(function (x) { return x.id === eid; });
+            if (!s) return;
+            document.getElementById('storeEditId').value = s.id;
+            document.getElementById('storeNameInput').value = s.name;
+            document.getElementById('storeTypeSelect').value = s.category;
+            document.getElementById('storeKeyInput').value = s.key;
+            document.getElementById('storeWhatsappInput').value = s.whatsapp;
+            document.getElementById('btnCancelStore').classList.remove('hidden');
+          } else if (did) {
+            state.stores = state.stores.filter(function (x) { return x.id !== did; });
+            if (activeMerchantId === did) activeMerchantId = null;
+            saveState();
+            renderAdminLists();
+            renderInicio();
+            renderMerchant();
+            showToast('Comercio eliminado');
+          }
+        });
+
+        document.getElementById('typeForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = document.getElementById('newTypeInput').value.trim();
+          if (!val) return;
+          var editIdxRaw = document.getElementById('typeEditIndex').value;
+
+          if (editIdxRaw !== '') {
+            var idx = Number(editIdxRaw);
+            if (idx >= 0 && idx < state.types.length) {
+              var oldName = state.types[idx];
+              state.types[idx] = val;
+              state.stores.forEach(function (s) {
+                if (s.category === oldName) s.category = val;
+              });
+              if (activeCategory === oldName) activeCategory = val;
+              saveState();
+              renderCategories();
+              renderAdminLists();
+              renderInicio();
+              renderMerchant();
+              showToast('Tipo renombrado');
+            }
+          } else if (state.types.indexOf(val) === -1) {
+            state.types.push(val);
+            saveState();
+            renderCategories();
+            renderAdminLists();
+            showToast('Tipo agregado');
+          }
+
+          document.getElementById('typeEditIndex').value = '';
+          document.getElementById('newTypeInput').value = '';
+          document.getElementById('btnSaveType').textContent = 'Agregar';
+          document.getElementById('btnCancelType').classList.add('hidden');
+        });
+
+        document.getElementById('btnCancelType').addEventListener('click', function () {
+          document.getElementById('typeEditIndex').value = '';
+          document.getElementById('newTypeInput').value = '';
+          document.getElementById('btnSaveType').textContent = 'Agregar';
+          document.getElementById('btnCancelType').classList.add('hidden');
+        });
+
+        document.getElementById('adminTypesList').addEventListener('click', function (e) {
+          var editAttr = e.target.getAttribute('data-edit-t');
+          var delAttr = e.target.getAttribute('data-del-t');
+          if (editAttr !== null) {
+            var eIdx = Number(editAttr);
+            if (eIdx >= 0 && eIdx < state.types.length) {
+              document.getElementById('typeEditIndex').value = String(eIdx);
+              document.getElementById('newTypeInput').value = state.types[eIdx];
+              document.getElementById('btnSaveType').textContent = 'Guardar';
+              document.getElementById('btnCancelType').classList.remove('hidden');
+              document.getElementById('newTypeInput').focus();
+            }
+            return;
+          }
+          if (delAttr === null) return;
+          var dIdx = Number(delAttr);
+          var removed = state.types[dIdx];
+          state.types.splice(dIdx, 1);
+          if (!state.types.length) state.types = DEFAULT_TYPES.slice();
+          if (activeCategory === removed) activeCategory = 'Todos';
+          saveState();
+          renderCategories();
+          renderAdminLists();
+          renderInicio();
+        });
+
+        document.getElementById('btnToggleFilter').addEventListener('click', function () {
+          document.getElementById('filterDrawer').classList.toggle('open');
+        });
+
+        document.getElementById('searchInput').addEventListener('input', function () {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(renderInicio, 110);
+        });
+
+        document.getElementById('categorySelect').addEventListener('change', function (e) {
+          activeCategory = e.target.value;
+          renderInicio();
+        });
+
+        document.getElementById('chipsBar').addEventListener('click', function (e) {
+          var chip = e.target.getAttribute('data-chip');
+          if (!chip) return;
+          activeCategory = chip;
+          renderInicio();
+        });
+
+        document.getElementById('storesContainer').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-toggle-cat], [data-order-s]');
+          if (!btn) return;
+          var t = btn.getAttribute('data-toggle-cat');
+          if (t) {
+            openCatalogs[t] = !openCatalogs[t];
+            renderInicio();
+            return;
+          }
+          var sId = btn.getAttribute('data-order-s');
+          var pId = btn.getAttribute('data-order-p');
+          if (sId && pId) openOrder(sId, pId);
+        });
+
+        document.getElementById('merchantLoginForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var key = document.getElementById('merchantKeyInput').value.trim();
+          var found = state.stores.find(function (s) { return s.key === key; });
+          if (!found) {
+            document.getElementById('merchantLoginMsg').textContent = 'Código no válido';
+            return;
+          }
+          document.getElementById('merchantLoginMsg').textContent = '';
+          activeMerchantId = found.id;
+          document.getElementById('merchantKeyInput').value = '';
+          renderMerchant();
+        });
+
+        document.getElementById('btnMerchantLogout').addEventListener('click', function () {
+          activeMerchantId = null;
+          document.getElementById('productForm').reset();
+          document.getElementById('productEditId').value = '';
+          document.getElementById('btnCancelProduct').classList.add('hidden');
+          renderMerchant();
+        });
+
+        document.getElementById('productForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var store = state.stores.find(function (s) { return s.id === activeMerchantId; });
+          if (!store) return;
+          if (!Array.isArray(store.products)) store.products = [];
+
+          var editId = document.getElementById('productEditId').value;
+          var name = document.getElementById('productNameInput').value.trim();
+          var priceUsd = Number(document.getElementById('productUsdInput').value);
+          if (!name || !(priceUsd > 0)) return;
+
+          if (editId) {
+            var p = store.products.find(function (x) { return x.id === editId; });
+            if (p) { p.name = name; p.priceUsd = priceUsd; }
+            showToast('Producto actualizado');
+          } else {
+            store.products.push({ id: 'p_' + Date.now(), name: name, priceUsd: priceUsd });
+            showToast('Producto agregado');
+          }
+          saveState();
+          document.getElementById('productForm').reset();
+          document.getElementById('productEditId').value = '';
+          document.getElementById('btnCancelProduct').classList.add('hidden');
+          renderMerchant();
+          renderInicio();
+        });
+
+        document.getElementById('btnCancelProduct').addEventListener('click', function () {
+          document.getElementById('productForm').reset();
+          document.getElementById('productEditId').value = '';
+          document.getElementById('btnCancelProduct').classList.add('hidden');
+        });
+
+        document.getElementById('merchantProductsContainer').addEventListener('click', function (e) {
+          var store = state.stores.find(function (s) { return s.id === activeMerchantId; });
+          if (!store) return;
+          var btn = e.target.closest('[data-edit-p], [data-del-p]');
+          if (!btn) return;
+          var eid = btn.getAttribute('data-edit-p');
+          var did = btn.getAttribute('data-del-p');
+          if (eid) {
+            var p = (store.products || []).find(function (x) { return x.id === eid; });
+            if (!p) return;
+            document.getElementById('productEditId').value = p.id;
+            document.getElementById('productNameInput').value = p.name;
+            document.getElementById('productUsdInput').value = p.priceUsd;
+            document.getElementById('btnCancelProduct').classList.remove('hidden');
+          } else if (did) {
+            store.products = (store.products || []).filter(function (x) { return x.id !== did; });
+            saveState();
+            renderMerchant();
+            renderInicio();
+            showToast('Producto eliminado');
+          }
+        });
+
+        document.getElementById('btnQtyMinus').addEventListener('click', function () {
+          if (!orderDraft || orderDraft.qty <= 1) return;
+          orderDraft.qty -= 1;
+          refreshOrder();
+        });
+
+        document.getElementById('btnQtyPlus').addEventListener('click', function () {
+          if (!orderDraft) return;
+          orderDraft.qty += 1;
+          refreshOrder();
+        });
+
+        document.getElementById('orderNoteInput').addEventListener('input', refreshOrder);
+      }
+
+      try {
+        state = loadState();
+        bind();
+        renderInicio();
+        syncRateAuto(false);
+      } catch (e) {
+        document.body.style.backgroundColor = '#ebe5d8';
+        document.body.style.color = '#1c1917';
+      }
+    })();
+  </script>
+</body>
+</html>
